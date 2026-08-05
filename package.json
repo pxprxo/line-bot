@@ -1,0 +1,38 @@
+{
+  "name": "line-reminder-bot",
+  "version": "1.0.0",
+  "description": "LINE chatbot that sets reminders based on user messages",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "npm run build && node dist/index.js",
+    "lint": "eslint src --ext .ts",
+    "test-message": "tsx src/testMessage.ts",
+    "view-db": "tsx src/viewDatabase.ts"
+  },
+  "keywords": [
+    "line",
+    "chatbot",
+    "reminder",
+    "bot"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@line/bot-sdk": "^9.5.0",
+    "@types/better-sqlite3": "^9.6.0",
+    "better-sqlite3": "^13.0.3",
+    "chrono-node": "^2.7.10",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "node-cron": "^3.0.3"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.5",
+    "@types/node-cron": "^3.0.11",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}

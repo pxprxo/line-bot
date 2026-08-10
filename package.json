@@ -7,9 +7,7 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "npm run build && node dist/index.js",
-    "lint": "eslint src --ext .ts",
-    "test-message": "tsx src/testMessage.ts",
-    "view-db": "tsx src/viewDatabase.ts"
+    "lint": "eslint src --ext .ts"
   },
   "keywords": [
     "line",

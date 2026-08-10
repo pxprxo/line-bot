@@ -31,6 +31,14 @@ export async function handleMessage(event: MessageEvent, channelAccessToken: str
       return;
     }
 
+    if (messageText.toLowerCase() === 'bye' || messageText.toLowerCase() === 'goodbye') {
+      await lineClient.replyMessage(event.replyToken, {
+        type: 'text',
+        text: '👋 Bye! Have a great day! Come back anytime you need a reminder. 😊',
+      });
+      return;
+    }
+
     // Parse reminder from message
     await handleCreateReminder(lineClient, userId, event.replyToken, messageText);
   } catch (error) {
@@ -177,6 +185,7 @@ Just tell me what and when!
 • list - Show all reminders
 • delete [ID] - Delete a reminder
 • help - Show this message
+• bye - Say goodbye
 
 💡 Tip: I understand natural language dates and times!`,
   });

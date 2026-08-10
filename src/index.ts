@@ -25,7 +25,7 @@ app.get('/', (req: Request, res: Response) => {
 
 // Test message endpoint - send a test message to yourself
 app.get('/test-send/:userId', async (req: Request, res: Response) => {
-  const userId = req.params.userId;
+  const userId = String(req.params.userId);
   
   try {
     const testClient = new Client(config);

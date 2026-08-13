@@ -2,6 +2,23 @@ import { Client, MessageEvent } from '@line/bot-sdk';
 import * as chrono from 'chrono-node';
 import { addReminder, listReminders, deleteReminder } from './reminderStorage';
 
+// Helper function to detect if text contains primarily English characters
+function isEnglish(text: string): boolean {
+  // Check if at least 70% of characters are ASCII (English-like)
+  const asciiChars = text.match(/[\x00-\x7F]/g) || [];
+  return asciiChars.length / text.length >= 0.7;
+}
+
+// Helper function to get user display name
+async function getUserName(client: Client, userId: string): Promise<string> {
+  try {
+    const profile = await client.getProfile(userId);
+    return profile.displayName;
+  } catch (error) {
+    return 'there';
+  }
+}
+
 export async function handleMessage(event: MessageEvent, channelAccessToken: string): Promise<void> {
   const userId = event.source.userId;
   const messageText = event.message.type === 'text' ? event.message.text : '';
@@ -15,26 +32,48 @@ export async function handleMessage(event: MessageEvent, channelAccessToken: str
   const lineClient = new Client({ channelAccessToken });
 
   try {
+    const lowerText = messageText.toLowerCase().trim();
+    
+    // Handle greetings
+    if (lowerText === 'hey' || lowerText === 'hi' || lowerText === 'hello' || lowerText === 'hii') {
+      const userName = await getUserName(lineClient, userId);
+      await lineClient.replyMessage(event.replyToken, {
+        type: 'text',
+        text: `How're ${userName} today? What can I do for you?`,
+      });
+      return;
+    }
+
+    // Handle goodbye
+    if (lowerText === 'bye' || lowerText === 'goodbye') {
+      await lineClient.replyMessage(event.replyToken, {
+        type: 'text',
+        text: 'Good chat! See you next time.',
+      });
+      return;
+    }
+
     // Handle commands
-    if (messageText.toLowerCase().startsWith('list')) {
+    if (lowerText.startsWith('list')) {
       await handleListReminders(lineClient, userId, event.replyToken);
       return;
     }
 
-    if (messageText.toLowerCase().startsWith('delete ')) {
+    if (lowerText.startsWith('delete ')) {
       await handleDeleteReminder(lineClient, userId, event.replyToken, messageText);
       return;
     }
 
-    if (messageText.toLowerCase() === 'help') {
+    if (lowerText === 'help') {
       await handleHelp(lineClient, event.replyToken);
       return;
     }
 
-    if (messageText.toLowerCase() === 'bye' || messageText.toLowerCase() === 'goodbye') {
+    // Check if message is in English
+    if (!isEnglish(messageText)) {
       await lineClient.replyMessage(event.replyToken, {
         type: 'text',
-        text: '👋 Bye! Have a great day! Come back anytime you need a reminder. 😊',
+        text: 'Sorry, I only speak English ;-;',
       });
       return;
     }
@@ -45,7 +84,7 @@ export async function handleMessage(event: MessageEvent, channelAccessToken: str
     console.error('Error handling message:', error);
     await lineClient.replyMessage(event.replyToken, {
       type: 'text',
-      text: '❌ Sorry, something went wrong. Please try again.',
+      text: '🥲 Sorry, I don\'t understand what you said...',
     });
   }
 }
@@ -60,9 +99,11 @@ async function handleCreateReminder(
   const parsedDates = chrono.parse(messageText);
 
   if (parsedDates.length === 0) {
+    // Get user name for personalized response
+    const userName = await getUserName(client, userId);
     await client.replyMessage(replyToken, {
       type: 'text',
-      text: '⏰ I couldn\'t find a date/time in your message.\n\nExamples:\n• "Buy milk tomorrow at 3pm"\n• "Meeting on Friday at 10am"\n• "Call mom next Monday 2pm"\n\nType "help" for more info.',
+      text: `Can you please give me more detail? What do you want me to remind you ${userName} :)?`,
     });
     return;
   }
@@ -74,7 +115,7 @@ async function handleCreateReminder(
   if (reminderTime < new Date()) {
     await client.replyMessage(replyToken, {
       type: 'text',
-      text: '⚠️ That time is in the past! Please specify a future date and time.',
+      text: '⚠️ That time is passed! Please specify a future date and time.',
     });
     return;
   }

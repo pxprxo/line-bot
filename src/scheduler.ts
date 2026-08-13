@@ -24,13 +24,7 @@ export function initializeScheduler(): void {
         try {
           await client.pushMessage(reminder.userId, {
             type: 'text',
-            text: `⏰ REMINDER!\n\n📝 ${reminder.text}\n\n🕐 Set for: ${new Date(reminder.time).toLocaleString('en-US', { 
-              weekday: 'short', 
-              month: 'short', 
-              day: 'numeric', 
-              hour: '2-digit', 
-              minute: '2-digit' 
-            })}`,
+            text: `Hey! Don't forget to ${reminder.text} 📌`,
           });
           console.log(`✅ Sent reminder ${reminder.id} to user ${reminder.userId}`);
           sentReminderIds.push(reminder.id);

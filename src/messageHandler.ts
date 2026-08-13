@@ -136,14 +136,15 @@ async function handleCreateReminder(
 
   await client.replyMessage(replyToken, {
     type: 'text',
-    text: `✅ Reminder set!\n\n📝 "${reminderText}"\n⏰ ${reminderTime.toLocaleString('en-US', { 
+    text: `Got it! I'll remind you to "${reminderText}" on ${reminderTime.toLocaleString('en-US', { 
       weekday: 'short', 
-      year: 'numeric', 
       month: 'short', 
-      day: 'numeric', 
-      hour: '2-digit', 
-      minute: '2-digit' 
-    })}\n\n🆔 ID: ${reminder.id}`,
+      day: 'numeric' 
+    })} at ${reminderTime.toLocaleString('en-US', { 
+      hour: 'numeric', 
+      minute: '2-digit', 
+      hour12: true 
+    })} 👍`,
   });
 }
 
